@@ -133,6 +133,40 @@ class TestSafeTensorsRoundTrip(unittest.TestCase):
         loaded_alias, _ = load_safetensors(path, model_id="b", device="cpu")
         self.assertIsNotNone(loaded_alias)
 
+    def test_round_trip_model_b_ultra(self):
+        """The larger cascade model "B-ULTRA" builds from file metadata and round-trips."""
+        model = ModelFactory.create_model(_build_minimal_cfg("B-ULTRA"))
+        # Plain Conv3d stem + 11 bottleneck blocks, as in the Experimental-Ultra checkpoints.
+        self.assertIsInstance(model.input_block, torch.nn.Conv3d)
+        self.assertEqual(len(model.blocks), 11)
+        self.assertEqual(sum(p.numel() for p in model.parameters()), 25_397_764)
+        with tempfile.NamedTemporaryFile(suffix=".safetensors", delete=False) as f:
+            path = f.name
+        self.addCleanup(os.unlink, path)
+
+        save_safetensors(
+            model, path, model_id="B-ULTRA", dtype="fp32", extra_metadata={"code": "surface"}
+        )
+        loaded, metadata = load_safetensors(path, model_id=None, device="cpu")
+
+        self.assertEqual(metadata["model_id"], "B-ULTRA")
+        self.assertEqual(metadata["model_version"], "predecoder_memory_cascade")
+        self.assertEqual(metadata["receptive_field"], "25")
+        self.assertEqual(metadata["code"], "surface")
+        self.assertEqual(sum(p.numel() for p in loaded.parameters()), 25_397_764)
+        self._assert_state_dicts_close(model.state_dict(), loaded.state_dict(), atol=0.0)
+
+        # The loaded module is fully convolutional: any (T, D, D) window keeps its shape.
+        loaded.eval()
+        with torch.no_grad():
+            out = loaded(torch.rand(1, 4, 3, 3, 3))
+        self.assertEqual(tuple(out.shape), (1, 4, 3, 3, 3))
+        self.assertTrue(torch.isfinite(out).all())
+
+        # Lower-case alias normalizes through the registry
+        loaded_alias, _ = load_safetensors(path, model_id="b-ultra", device="cpu")
+        self.assertIsNotNone(loaded_alias)
+
 
 class TestSafeTensorsRunPyIntegration(unittest.TestCase):
     """Test PREDECODER_SAFETENSORS_CHECKPOINT code path in workflows/run.py."""
@@ -143,7 +177,7 @@ class TestSafeTensorsRunPyIntegration(unittest.TestCase):
         dist = types.SimpleNamespace(rank=0, device=torch.device("cpu"))
         return dist
 
-    def _make_cfg(self):
+    def _make_cfg(self, code=None):
         from omegaconf import OmegaConf
         cfg = _build_minimal_cfg(self.MODEL_ID)
         cfg = OmegaConf.merge(
@@ -155,7 +189,21 @@ class TestSafeTensorsRunPyIntegration(unittest.TestCase):
                 "enable_fp16": False,
             }),
         )
+        if code is not None:
+            cfg.code = code
         return cfg
+
+    def _save_cascade_file(self, model_id, code=None):
+        """Save a randomly initialized cascade model; `code` goes into the file metadata."""
+        model = ModelFactory.create_model(_build_minimal_cfg(model_id))
+        with tempfile.NamedTemporaryFile(suffix=".safetensors", delete=False) as f:
+            path = f.name
+        self.addCleanup(os.unlink, path)
+        extra_metadata = {"code": code} if code is not None else None
+        save_safetensors(
+            model, path, model_id=model_id, dtype="fp32", extra_metadata=extra_metadata
+        )
+        return model, path
 
     def _run_load_model(self, safetensors_path, cfg=None, dist=None):
         from workflows.run import _load_model
@@ -202,6 +250,40 @@ class TestSafeTensorsRunPyIntegration(unittest.TestCase):
 
         self.assertEqual(next(iter(loaded.parameters())).dtype, torch.float16)
         self.assertTrue(cfg.enable_fp16)
+
+    def test_surface_cascade_file_loads_with_surface_config(self):
+        """A cascade file with code=surface in its metadata runs under a surface config."""
+        model, path = self._save_cascade_file("B-ULTRA", code="surface")
+        loaded, _ = self._run_load_model(path, cfg=self._make_cfg(code="surface"))
+
+        self.assertEqual(sum(p.numel() for p in loaded.parameters()), 25_397_764)
+        for key, tensor in model.state_dict().items():
+            self.assertTrue(torch.equal(loaded.state_dict()[key], tensor), msg=key)
+
+    def test_color_cascade_file_loads_with_color_config(self):
+        """A cascade file with code=color in its metadata runs under a color config."""
+        _, path = self._save_cascade_file("B-ULTRA", code="color")
+        loaded, _ = self._run_load_model(path, cfg=self._make_cfg(code="color"))
+        self.assertEqual(sum(p.numel() for p in loaded.parameters()), 25_397_764)
+
+    def test_file_code_mismatch_raises(self):
+        """The `code` in the file metadata must match the code family of the runtime config."""
+        _, surface_path = self._save_cascade_file("B", code="surface")
+        with self.assertRaisesRegex(ValueError, "code='surface' in its metadata"):
+            self._run_load_model(surface_path, cfg=self._make_cfg(code="color"))
+
+        _, color_path = self._save_cascade_file("B", code="color")
+        with self.assertRaisesRegex(ValueError, "code='color' in its metadata"):
+            self._run_load_model(color_path, cfg=self._make_cfg(code="surface"))
+
+    def test_model_b_file_without_code_is_color_only(self):
+        """A model "B" file without `code` metadata keeps the color-only rule."""
+        _, path = self._save_cascade_file("B")
+        with self.assertRaisesRegex(ValueError, "color-code cascade model"):
+            self._run_load_model(path, cfg=self._make_cfg(code="surface"))
+
+        loaded, _ = self._run_load_model(path, cfg=self._make_cfg(code="color"))
+        self.assertEqual(sum(p.numel() for p in loaded.parameters()), 2_936_580)
 
     def test_empty_env_var_skips_safetensors_path(self):
         """When env var is unset, _load_model falls through to the normal .pt path."""

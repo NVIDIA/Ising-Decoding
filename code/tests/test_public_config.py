@@ -58,6 +58,36 @@ class TestPublicConfig(unittest.TestCase):
         # Paper Model B uses a plain Conv3d stem (2.94M), not a bottleneck stem.
         self.assertTrue(spec.model_overrides["plain_stem"])
 
+    def test_model_b_ultra_spec_is_larger_cascade(self):
+        # "B-ULTRA" is accepted (case-insensitively) and maps to the larger cascade model.
+        spec = get_model_spec("B-ULTRA")
+        self.assertEqual(spec.model_id, "B-ULTRA")
+        self.assertEqual(spec.model_version, "predecoder_memory_cascade")
+        self.assertEqual(spec.receptive_field, 25)
+        self.assertEqual(get_model_spec("b-ultra").model_id, "B-ULTRA")
+        self.assertIsNotNone(spec.model_overrides)
+        self.assertEqual(spec.model_overrides["embed_dim"], 1024)
+        self.assertEqual(spec.model_overrides["num_blocks"], 12)
+        self.assertEqual(spec.model_overrides["bottleneck_ratio"], 4)
+        self.assertTrue(spec.model_overrides["plain_stem"])
+        # Unknown string ids are still rejected.
+        with self.assertRaises(ValueError):
+            get_model_spec("B-ULTRA-2")
+
+    def test_model_b_ultra_is_not_a_public_config_choice(self):
+        # B-ULTRA is read from SafeTensors metadata; the public config rejects it for both codes.
+        for code in ("surface", "color"):
+            cfg = OmegaConf.create(
+                {
+                    "model_id": "B-ULTRA",
+                    "code": code,
+                    "distance": 13,
+                    "n_rounds": 13
+                }
+            )
+            with self.assertRaisesRegex(ValueError, "B-ULTRA"):
+                validate_public_config(cfg)
+
     def test_model_b_requires_color_code(self):
         # B is color-only in this release: surface must be rejected.
         cfg = OmegaConf.create({"model_id": "B", "code": "surface", "distance": 13, "n_rounds": 13})
