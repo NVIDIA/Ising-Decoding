@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-label="Logical error rate versus code distance">
+<rect x="0.5" y="0.5" width="759" height="439" rx="8" fill="#fcfcfb" stroke="#e1e0d9"/>
+<text x="24" y="34" font-size="16" font-weight="600" fill="#0b0b0b">Logical error rate vs. code distance</text>
+<text x="24" y="54" font-size="12" fill="#52514e">6.6.6 color code, superdense syndrome extraction circuits, p = 0.002, X basis, rounds = d. Lower is better.</text>
+<line x1="24" y1="78" x2="48" y2="78" stroke="#1baf7a" stroke-width="2" stroke-linecap="round"/>
+<path d="M36.0 72.0 L42.0 78.0 L36.0 84.0 L30.0 78.0 Z" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<text x="56" y="82" font-size="12" fill="#52514e">Chromobius alone</text>
+<line x1="175.6" y1="78" x2="199.6" y2="78" stroke="#eb6834" stroke-width="2" stroke-linecap="round"/>
+<rect x="183.1" y="73.5" width="9" height="9" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<text x="207.6" y="82" font-size="12" fill="#52514e">ColorCode-1-Fast + Chromobius</text>
+<line x1="406.5" y1="78" x2="430.5" y2="78" stroke="#2a78d6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="418.5" cy="78.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text x="438.5" y="82" font-size="12" fill="#52514e">Experimental-Ultra + Chromobius</text>
+<line x1="68" y1="372.0" x2="560" y2="372.0" stroke="#e1e0d9" stroke-width="1"/>
+<text x="58" y="376.0" font-size="12" text-anchor="end" fill="#898781">10⁻⁵</text>
+<line x1="68" y1="297.2" x2="560" y2="297.2" stroke="#e1e0d9" stroke-width="1"/>
+<text x="58" y="301.2" font-size="12" text-anchor="end" fill="#898781">10⁻⁴</text>
+<line x1="68" y1="222.5" x2="560" y2="222.5" stroke="#e1e0d9" stroke-width="1"/>
+<text x="58" y="226.5" font-size="12" text-anchor="end" fill="#898781">10⁻³</text>
+<line x1="68" y1="147.7" x2="560" y2="147.7" stroke="#e1e0d9" stroke-width="1"/>
+<text x="58" y="151.7" font-size="12" text-anchor="end" fill="#898781">10⁻²</text>
+<line x1="68" y1="372" x2="560" y2="372" stroke="#c3c2b7" stroke-width="1"/>
+<text x="82.0" y="392" font-size="12" text-anchor="middle" fill="#898781">5</text>
+<text x="159.3" y="392" font-size="12" text-anchor="middle" fill="#898781">7</text>
+<text x="236.7" y="392" font-size="12" text-anchor="middle" fill="#898781">9</text>
+<text x="314.0" y="392" font-size="12" text-anchor="middle" fill="#898781">11</text>
+<text x="391.3" y="392" font-size="12" text-anchor="middle" fill="#898781">13</text>
+<text x="546.0" y="392" font-size="12" text-anchor="middle" fill="#898781">17</text>
+<text x="314.0" y="416" font-size="12" text-anchor="middle" fill="#52514e">Code distance d</text>
+<text x="24" y="100" font-size="12" fill="#52514e">Logical error rate per shot</text>
+<polyline points="82.0,125.7 159.3,133.9 236.7,145.5 314.0,158.4 391.3,171.5 546.0,201.3" fill="none" stroke="#1baf7a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="82.0,146.4 159.3,162.9 236.7,181.4 314.0,205.6 391.3,226.6 546.0,283.2" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="82.0,160.3 159.3,194.2 236.7,231.7 314.0,267.2 391.3,286.1 546.0,344.4" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M82.0 119.7 L88.0 125.7 L82.0 131.7 L76.0 125.7 Z" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M159.3 127.9 L165.3 133.9 L159.3 139.9 L153.3 133.9 Z" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M236.7 139.5 L242.7 145.5 L236.7 151.5 L230.7 145.5 Z" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M314.0 152.4 L320.0 158.4 L314.0 164.4 L308.0 158.4 Z" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M391.3 165.5 L397.3 171.5 L391.3 177.5 L385.3 171.5 Z" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M546.0 195.3 L552.0 201.3 L546.0 207.3 L540.0 201.3 Z" fill="#1baf7a" stroke="#fcfcfb" stroke-width="2"/>
+<rect x="77.5" y="141.9" width="9" height="9" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<rect x="154.8" y="158.4" width="9" height="9" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<rect x="232.2" y="176.9" width="9" height="9" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<rect x="309.5" y="201.1" width="9" height="9" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<rect x="386.8" y="222.1" width="9" height="9" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<rect x="541.5" y="278.7" width="9" height="9" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="82.0" cy="160.3" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="159.3" cy="194.2" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="236.7" cy="231.7" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="314.0" cy="267.2" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="391.3" cy="286.1" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<circle cx="546.0" cy="344.4" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<path d="M558.0 201.3 H562.0 V344.4 H558.0" fill="none" stroke="#898781" stroke-width="1"/>
+<text x="570.0" y="277.8" font-size="14" font-weight="600" fill="#0b0b0b">82× lower</text>
+<text x="570.0" y="193.3" font-size="12" fill="#52514e">Chromobius alone</text>
+<text x="570.0" y="301.2" font-size="12" fill="#52514e">1-Fast</text>
+<text x="570.0" y="360.4" font-size="12" fill="#52514e">Experimental-Ultra</text>
+</svg>

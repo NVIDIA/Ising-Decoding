@@ -714,6 +714,15 @@ def _load_state_dict_from_pt(model_path: str, device) -> dict:
     }
 
 
+def _code_family(code_name) -> str:
+    """Return "surface" or "color" for a code name such as "surface_partition" or "color_code"."""
+    name = str(code_name).strip().lower()
+    for family in ("surface", "color"):
+        if name.startswith(family):
+            return family
+    return name
+
+
 def _load_model(cfg, dist):
     if dist.rank == 0:
         print(f"Loading model for task: {cfg.workflow.task}")
@@ -734,13 +743,25 @@ def _load_model(cfg, dist):
             device=str(dist.device),
         )
 
-        # The cascade model "B" is color-code only: loading it into a surface
-        # runtime config would silently run the surface workflow with a color
-        # cascade model, so fail fast instead of warning.
+        # A checkpoint only works with the code family it was trained for, and
+        # running it under the other family would silently produce a wrong
+        # result, so fail fast instead of warning. The family is the `code`
+        # field of the file metadata when the file has one (the cascade
+        # architecture is shared by surface and color checkpoints). A cascade
+        # file without it is a model "B" file, which is color-code only.
         loaded_spec_model_id = metadata.get("model_id")
-        if loaded_spec_model_id is not None:
+        code_name = str(getattr(cfg, "code", "surface")).lower()
+        file_code = metadata.get("code")
+        if file_code is not None:
+            if _code_family(file_code) != _code_family(code_name):
+                raise ValueError(
+                    f"SafeTensors checkpoint has code={file_code!r} in its metadata "
+                    f"(model_id={loaded_spec_model_id}), but the runtime config has "
+                    f"code={code_name!r}. Set `code` in the config to the code family "
+                    f"of the checkpoint."
+                )
+        elif loaded_spec_model_id is not None:
             from model.registry import get_model_spec
-            code_name = str(getattr(cfg, "code", "surface")).lower()
             spec = get_model_spec(loaded_spec_model_id)
             if (
                 spec.model_version == "predecoder_memory_cascade" and

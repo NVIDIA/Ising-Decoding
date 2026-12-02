@@ -8,6 +8,8 @@
 [![Model: Surface Fast](https://img.shields.io/badge/🤗%20HuggingFace-Surface%20Fast-ffd21e)](https://huggingface.co/nvidia/Ising-Decoder-SurfaceCode-1-Fast)
 [![Model: Surface Accurate](https://img.shields.io/badge/🤗%20HuggingFace-Surface%20Accurate-ffd21e)](https://huggingface.co/nvidia/Ising-Decoder-SurfaceCode-1-Accurate)
 [![Model: Color Fast](https://img.shields.io/badge/🤗%20HuggingFace-Color%20Fast-ffd21e)](https://huggingface.co/nvidia/Ising-Decoder-ColorCode-1-Fast)
+[![Model: Surface Experimental Ultra](https://img.shields.io/badge/🤗%20HuggingFace-Surface%20Experimental%20Ultra-ffd21e)](https://huggingface.co/nvidia/Ising-Decoder-SurfaceCode-Experimental-Ultra)
+[![Model: Color Experimental Ultra](https://img.shields.io/badge/🤗%20HuggingFace-Color%20Experimental%20Ultra-ffd21e)](https://huggingface.co/nvidia/Ising-Decoder-ColorCode-Experimental-Ultra)
 
 This repo offers AI training recipes to build, customize and deploy scalable quantum error correction **decoders**:
 
@@ -242,16 +244,19 @@ If you are not training locally, you can run inference using pre-trained models.
    ```
 
 2. **Get the pre-trained models**
-   Pre-trained pre-decoders are published on Hugging Face as fp16 SafeTensors
-   files (they are licensed separately from the code in this repo and are not
-   part of it):
+   Pre-trained pre-decoders are published on Hugging Face as SafeTensors
+   files, fp16 for the Fast and Accurate models and fp32 for the two
+   Experimental-Ultra models (they are licensed separately from the code in
+   this repo and are not part of it):
 
    Surface code:
    - [nvidia/Ising-Decoder-SurfaceCode-1-Fast](https://huggingface.co/nvidia/Ising-Decoder-SurfaceCode-1-Fast) (receptive field R=9)
    - [nvidia/Ising-Decoder-SurfaceCode-1-Accurate](https://huggingface.co/nvidia/Ising-Decoder-SurfaceCode-1-Accurate) (receptive field R=13)
+   - [nvidia/Ising-Decoder-SurfaceCode-Experimental-Ultra](https://huggingface.co/nvidia/Ising-Decoder-SurfaceCode-Experimental-Ultra) (receptive field R=25, trained at d=19, 25.4M parameters)
 
    Color code:
    - [nvidia/Ising-Decoder-ColorCode-1-Fast](https://huggingface.co/nvidia/Ising-Decoder-ColorCode-1-Fast) (receptive field R=13) — run through the color-code path (`code: color`); see the color example below.
+   - [nvidia/Ising-Decoder-ColorCode-Experimental-Ultra](https://huggingface.co/nvidia/Ising-Decoder-ColorCode-Experimental-Ultra) (receptive field R=25, trained at d=17, 25.4M parameters). It runs through the color-code path like the Fast model.
 
    The models are access-controlled: sign in with a Hugging Face token
    (create one at <https://huggingface.co/settings/tokens>), then download
@@ -263,6 +268,8 @@ If you are not training locally, you can run inference using pre-trained models.
    hf download nvidia/Ising-Decoder-SurfaceCode-1-Fast --local-dir models/
    hf download nvidia/Ising-Decoder-SurfaceCode-1-Accurate --local-dir models/
    hf download nvidia/Ising-Decoder-ColorCode-1-Fast --local-dir models/
+   hf download nvidia/Ising-Decoder-SurfaceCode-Experimental-Ultra --local-dir models/
+   hf download nvidia/Ising-Decoder-ColorCode-Experimental-Ultra --local-dir models/
    ```
 
    Each repo ships a single checkpoint (see the model card for the exact file
@@ -270,6 +277,11 @@ If you are not training locally, you can run inference using pre-trained models.
    - `models/ising_decoder_surface_code_1_fast_r9_v1.0.77_fp16.safetensors`
    - `models/ising_decoder_surface_code_1_accurate_r13_v1.0.86_fp16.safetensors`
    - `models/ising_decoder_color_code_1_fast_r13_v1.0.400_fp16.safetensors`
+   - `models/ising_decoder_surface_code_experimental_ultra_r19_v1.0.400_fp32.safetensors`
+   - `models/ising_decoder_color_code_experimental_ultra_r17_v1.0.400_fp32.safetensors`
+
+   In the two Experimental-Ultra file names, `r19` and `r17` are the training
+   distance. The receptive field of both models is R=25.
 
    These checkpoints target the uniform circuit-level depolarizing setting
    encoded by the public configs. Custom, non-uniform 25-parameter noise models
@@ -289,6 +301,19 @@ If you are not training locally, you can run inference using pre-trained models.
    Swap in `ising_decoder_surface_code_1_accurate_r13_v1.0.86_fp16.safetensors`
    for the Accurate (R=13) model.
 
+   The Experimental-Ultra surface model loads the same way. The file is fp32
+   and the runner reads the precision from the metadata, so there is nothing
+   else to set:
+
+   ```bash
+   PREDECODER_SAFETENSORS_CHECKPOINT=models/ising_decoder_surface_code_experimental_ultra_r19_v1.0.400_fp32.safetensors \
+     WORKFLOW=inference EXPERIMENT_NAME=predecoder_surface_ultra bash code/scripts/local_run.sh
+   ```
+
+   The log shows `model_id: B-ULTRA (from SafeTensors metadata)`, the registry
+   id of the Experimental-Ultra architecture, and a warning that it differs
+   from `model_id` in the config. The id from the file is used.
+
 4. **Run color-code inference** with the published color checkpoint. Set
    `code: color` in `conf/config_public.yaml` (see [Color code support](#color-code-support)
    for the color runtime), then load the checkpoint the same way:
@@ -297,6 +322,18 @@ If you are not training locally, you can run inference using pre-trained models.
    PREDECODER_SAFETENSORS_CHECKPOINT=models/ising_decoder_color_code_1_fast_r13_v1.0.400_fp16.safetensors \
      WORKFLOW=inference EXPERIMENT_NAME=predecoder_color_1_fast bash code/scripts/local_run.sh
    ```
+
+   For the Experimental-Ultra color model, keep `code: color` and point the
+   runner at the fp32 file:
+
+   ```bash
+   PREDECODER_SAFETENSORS_CHECKPOINT=models/ising_decoder_color_code_experimental_ultra_r17_v1.0.400_fp32.safetensors \
+     WORKFLOW=inference EXPERIMENT_NAME=predecoder_color_ultra bash code/scripts/local_run.sh
+   ```
+
+   Each Experimental-Ultra file records its code family in the metadata
+   (`code: surface` or `code: color`). The runner stops with an error if it
+   differs from `code` in the config.
 
 Inference output is written to `outputs/<EXPERIMENT_NAME>/` with a full log in
 `outputs/<EXPERIMENT_NAME>/run.log`.
@@ -793,6 +830,11 @@ Each `model_id` has a fixed receptive field \(R\):
 - **model 4**: \(R=13\)
 - **model 5**: \(R=13\)
 - **model B**: \(R=13\) (color code only)
+
+The pre-trained Experimental-Ultra checkpoints use a larger cascade model with
+registry id `B-ULTRA` (\(R=25\)). It is read from the SafeTensors file metadata
+(see [Inference (pre-trained models)](#inference-pre-trained-models)) and is not
+a `model_id` choice in `conf/config_public.yaml`.
 
 Optimizer learning rate is managed internally: surface code uses the
 model-specific public LR table, while color code always uses **1 × 10⁻⁵** for
@@ -1291,6 +1333,39 @@ Logical error rate (LER) vs. time for X-basis decoding at physical error rates p
   <img src="images/ler_vs_time_model_card_p0.003_0.006_X_light.svg" alt="LER vs time (X basis, p=0.003–0.006)">
 </picture>
 
+Logical error rate per shot vs. code distance for the
+[Ising-Decoder-SurfaceCode-Experimental-Ultra](https://huggingface.co/nvidia/Ising-Decoder-SurfaceCode-Experimental-Ultra)
+model at physical error rate p = 0.004 (average of X and Z bases, `n_rounds = d`):
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/ler_vs_distance_surface_p0p004_dark.svg">
+  <img src="images/ler_vs_distance_surface_p0p004_light.svg" alt="Logical error rate vs code distance at p=0.004 (average of X and Z bases): pre-decoder + PyMatching vs PyMatching alone, without and with correlated matching">
+</picture>
+
+These numbers were measured on the released weights and are taken from the model card. The
+baseline is PyMatching without correlated matching, and the same PyMatching decodes the output of
+the pre-decoder. PyMatching with correlated matching alone is a stronger baseline, so the table
+gives the gain against both:
+
+| d | PyMatching alone | Correlated PyMatching alone | SurfaceCode-1-Accurate + PyMatching | Experimental-Ultra + PyMatching | Gain vs PyMatching | Gain vs correlated PyMatching |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5 | 1.03e-2 | 6.92e-3 | 6.62e-3 | 5.95e-3 | 1.7× | 1.2× |
+| 7 | 7.24e-3 | 3.58e-3 | 3.92e-3 | 2.59e-3 | 2.8× | 1.4× |
+| 9 | 4.58e-3 | 1.58e-3 | 2.52e-3 | 9.30e-4 | 4.9× | 1.7× |
+| 11 | 2.66e-3 | 6.66e-4 | 1.61e-3 | 3.56e-4 | 7.5× | 1.9× |
+| 13 | 1.57e-3 | 2.91e-4 | 9.45e-4 | 1.41e-4 | 11× | 2.1× |
+| 15 | 8.77e-4 | 1.10e-4 | 5.44e-4 | 5.34e-5 | 16× | 2.1× |
+| 17 | 4.91e-4 | 4.69e-5 | 2.80e-4 | 2.31e-5 | 21× | 2.0× |
+| 19 | 2.74e-4 | 1.73e-5 | 1.62e-4 | 1.20e-5 | 23× | 1.4× |
+
+The model was trained at d = 19. The gain over PyMatching grows with code distance and reaches
+23× at d = 19. The gain over correlated PyMatching does not keep growing: it is 2.1× at d = 13,
+2.0× at d = 17 and 1.4× at d = 19 (1.44 ± 0.08, 402 events), and it has not been measured beyond
+d = 19. The two baseline columns and the Experimental-Ultra column come from one evaluation on the
+same shots (1,048,576 to 16,777,216 per basis per point); the SurfaceCode-1-Accurate column was
+measured separately on the same circuits. End-to-end runtime versus LER has not been measured for
+this checkpoint. The model card has the results for p = 0.002 to 0.006.
+
 ### Color code
 
 End-to-end per-round logical error rate vs. single-shot (batch size 1) decode runtime for the
@@ -1320,6 +1395,37 @@ p = 0.3 %, the model B + Chromobius pipeline improves the logical error rate by 
 reducing end-to-end decode runtime by 7.33× relative to standalone Chromobius; pre-decoding also
 cuts Chromobius decode time per round by up to ~9.5× (Model 5, d = 13, p = 0.1 %). Z-basis
 results track the X basis closely.
+
+Logical error rate per shot vs. code distance for the
+[Ising-Decoder-ColorCode-Experimental-Ultra](https://huggingface.co/nvidia/Ising-Decoder-ColorCode-Experimental-Ultra)
+model on the 6.6.6 color code with superdense syndrome extraction circuits at physical error rate
+p = 0.2 % (X basis, `n_rounds = d`):
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/ler_vs_distance_color_p0p002_dark.svg">
+  <img src="images/ler_vs_distance_color_p0p002_light.svg" alt="Logical error rate vs code distance for the 6.6.6 color code with superdense syndrome extraction circuits at p=0.2% (X basis): pre-decoder + Chromobius vs Chromobius alone">
+</picture>
+
+These numbers were measured on the released weights and are taken from the model card. The
+baseline is Chromobius alone, and Chromobius also decodes the residual syndrome of the
+pre-decoder:
+
+| d | Chromobius alone | ColorCode-1-Fast + Chromobius | Experimental-Ultra + Chromobius | Gain vs Chromobius | Experimental-Ultra vs 1-Fast |
+| --- | --- | --- | --- | --- | --- |
+| 5 | 1.97e-2 | 1.04e-2 | 6.77e-3 | 2.9× | 1.5× |
+| 7 | 1.53e-2 | 6.26e-3 | 2.39e-3 | 6.4× | 2.6× |
+| 9 | 1.07e-2 | 3.54e-3 | 7.53e-4 | 14.4× | 4.7× |
+| 11 | 7.18e-3 | 1.68e-3 | 2.52e-4 | 28.5× | 6.7× |
+| 13 | 4.80e-3 | 8.81e-4 | 1.41e-4 | 35.5× | 6.2× |
+| 17 | 1.92e-3 | 1.54e-4 | 2.34e-5 | 82× | 6.6× |
+
+The model was trained at d = 17, where the logical error rate is 82× lower than with Chromobius
+alone (49 events in 2,097,152 shots, ±14 %). The ColorCode-1-Fast column was measured with the
+published Ising-Decoder-ColorCode-1-Fast checkpoint through the same evaluator and with the same
+number of shots per point. The table is per shot, while the color inference log of this repo
+prints the rate per round (logical errors / shots / `n_rounds`). End-to-end runtime versus LER
+has not been measured for this checkpoint. The model card has the results for p = 0.1 % and
+0.3 %.
 
 ## License
 

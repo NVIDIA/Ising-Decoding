@@ -16,6 +16,9 @@
 Public model registry for the public release.
 
 External users choose `model_id` in {1..5} (surface/color) or "B" (color only).
+"B-ULTRA" is the larger cascade model of the pre-trained Experimental-Ultra
+checkpoints (surface and color); it is resolved from SafeTensors file metadata
+and is not a training choice in the public config.
 This registry maps model_id to:
 - the underlying architecture parameters (num_filters, kernel_size for the
   convolutional models; a full `model_overrides` block for non-convolutional
@@ -77,6 +80,15 @@ _MODEL_B_OVERRIDES = {
     "out_channels": 4,
 }
 
+# Full model.* block for the larger cascade model "B-ULTRA": the same
+# architecture as model "B" with embed_dim 1024 and a plain Conv3d stem + 11
+# bottleneck blocks (25,397,764 params).
+_MODEL_B_ULTRA_OVERRIDES = {
+    **_MODEL_B_OVERRIDES,
+    "embed_dim": 1024,
+    "num_blocks": 12,
+}
+
 _MODEL_SPECS: Dict[Union[int, str], PublicModelSpec] = {
     # Model 1: 4 conv layers, k=3
     1:
@@ -133,6 +145,20 @@ _MODEL_SPECS: Dict[Union[int, str], PublicModelSpec] = {
             model_version="predecoder_memory_cascade",
             model_overrides=_MODEL_B_OVERRIDES,
         ),
+    # Model B-ULTRA: the cascade architecture of the pre-trained
+    # Experimental-Ultra checkpoints (one for the surface code, one for the
+    # color code). 12 stacked 3x3x3 convolution stages give R=25. The code
+    # family is recorded in the SafeTensors metadata of each checkpoint, not
+    # here. The public config does not accept it as a training `model_id`.
+    "B-ULTRA":
+        PublicModelSpec(
+            model_id="B-ULTRA",
+            num_filters=[],
+            kernel_size=[],
+            receptive_field=25,
+            model_version="predecoder_memory_cascade",
+            model_overrides=_MODEL_B_ULTRA_OVERRIDES,
+        ),
 }
 
 
@@ -140,7 +166,8 @@ def _normalize_model_id(model_id: Union[int, str]) -> Union[int, str]:
     """Normalize a public model_id to its registry key.
 
     Numeric ids (and numeric-looking strings, e.g. "1") map to ints; the
-    non-numeric alias for the cascade model normalizes to upper-case "B".
+    non-numeric ids of the cascade models normalize to upper case ("B",
+    "B-ULTRA").
     """
     if isinstance(model_id, str):
         key = model_id.strip()
@@ -152,13 +179,15 @@ def _normalize_model_id(model_id: Union[int, str]) -> Union[int, str]:
 
 
 def get_model_spec(model_id: Union[int, str]) -> PublicModelSpec:
-    """Return the public model spec for a given model_id (1..5 or "B")."""
+    """Return the public model spec for a given model_id (1..5, "B" or "B-ULTRA")."""
     try:
         key = _normalize_model_id(model_id)
     except Exception as e:
-        raise ValueError(f"model_id must be one of [1..5] or 'B', got: {model_id!r}") from e
+        raise ValueError(
+            f"model_id must be one of [1..5], 'B' or 'B-ULTRA', got: {model_id!r}"
+        ) from e
     if key == 0:
         raise ValueError("model_id=0 is not supported in the public release")
     if key not in _MODEL_SPECS:
-        raise ValueError(f"model_id must be one of [1..5] or 'B', got: {model_id!r}")
+        raise ValueError(f"model_id must be one of [1..5], 'B' or 'B-ULTRA', got: {model_id!r}")
     return _MODEL_SPECS[key]

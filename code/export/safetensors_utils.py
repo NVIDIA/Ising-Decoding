@@ -50,6 +50,9 @@ def _build_minimal_cfg(model_id: Union[int, str]):
     # The cascade/bottleneck model "B" is color-code only. Conv ids (1..5)
     # build the surface architecture here; color-trained conv checkpoints have
     # a widened final layer (filters[-1] >= 16) and cannot be loaded into it.
+    # "B-ULTRA" checkpoints exist for both code families. The cascade module
+    # does not depend on the code family, so the color defaults build it for
+    # surface checkpoints too; this config is only used to build the module.
     if spec.model_version == "predecoder_memory_cascade":
         cfg.code = "color"
     return apply_public_defaults_and_model(cfg, spec)
@@ -68,7 +71,7 @@ def save_safetensors(
     Args:
         model: The model to save (should already be on cpu or target device).
         path: Output file path (e.g. "model_fp32.safetensors").
-        model_id: Public model ID (1..5 or "B").
+        model_id: Public model ID (1..5, "B" or "B-ULTRA").
         dtype: "fp32" or "fp16".
         extra_metadata: Optional dict of additional string metadata to embed.
     """
@@ -113,7 +116,8 @@ def load_safetensors(
         metadata = dict(f.metadata())
 
     # Resolve model_id. Keep it as-is (int or string): get_model_spec()
-    # normalizes numeric strings to ints and "b" to "B" for the cascade model.
+    # normalizes numeric strings to ints and the cascade ids to upper case
+    # ("b" -> "B", "b-ultra" -> "B-ULTRA").
     if model_id is None:
         if "model_id" not in metadata:
             raise ValueError(

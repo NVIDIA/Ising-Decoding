@@ -372,6 +372,15 @@ def validate_public_config(cfg: DictConfig) -> PublicModelSpec:
 
     code = _normalize_code(getattr(cfg, "code", "surface"))
     model_spec = get_model_spec(cfg.model_id)
+    # "B-ULTRA" is the architecture of the pre-trained Experimental-Ultra
+    # checkpoints. It is read from the SafeTensors metadata at load time and is
+    # not a `model_id` choice in the public config.
+    if str(model_spec.model_id) == "B-ULTRA":
+        raise ValueError(
+            "model_id='B-ULTRA' is not supported in the public config. To run a pre-trained "
+            "Experimental-Ultra checkpoint, set PREDECODER_SAFETENSORS_CHECKPOINT; the model "
+            "is read from the file metadata."
+        )
     if code == "color" and int(model_spec.receptive_field) > 13:
         raise ValueError(
             "code='color' currently supports public model_ids with receptive field <= 13 "
