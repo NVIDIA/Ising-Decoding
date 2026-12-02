@@ -258,10 +258,9 @@ If you are not training locally, you can run inference using pre-trained models.
    - [nvidia/Ising-Decoder-ColorCode-1-Fast](https://huggingface.co/nvidia/Ising-Decoder-ColorCode-1-Fast) (receptive field R=13) — run through the color-code path (`code: color`); see the color example below.
    - [nvidia/Ising-Decoder-ColorCode-Experimental-Ultra](https://huggingface.co/nvidia/Ising-Decoder-ColorCode-Experimental-Ultra) (receptive field R=25, trained at d=17, 25.4M parameters). It runs through the color-code path like the Fast model.
 
-   The Fast and Accurate models are access-controlled: sign in with a Hugging
-   Face token (create one at <https://huggingface.co/settings/tokens>) before
-   downloading them. The two Experimental-Ultra models download without
-   signing in. Download the files into `models/`:
+   The models are access-controlled: sign in with a Hugging Face token
+   (create one at <https://huggingface.co/settings/tokens>), then download
+   the files into `models/`:
 
    ```bash
    pip install -U "huggingface_hub[cli]"
