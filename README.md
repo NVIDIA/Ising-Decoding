@@ -288,6 +288,13 @@ If you are not training locally, you can run inference using pre-trained models.
    are supported for training by the pipeline below; they are a training-time
    customization rather than a property of the published checkpoints.
 
+   The surface-code checkpoints were trained in orientation `O1`
+   (`data.code_rotation: O1`, the default in `conf/config_public.yaml`). A
+   pre-decoder is specific to the orientation it was trained in. With
+   `data.code_rotation` set to `O2` or `O3`, these checkpoints give a higher
+   logical error rate than PyMatching alone. See
+   [Code orientation](#code-orientation).
+
 3. **Run surface-code inference** by pointing the runner at the downloaded
    checkpoint. `PREDECODER_SAFETENSORS_CHECKPOINT` reads the model architecture
    and precision from file metadata, so you do not need to set `model_id` in
@@ -855,6 +862,11 @@ all supported model IDs.
 - `data.code_rotation`: **O1, O2, O3, O4** for surface code. This field is
   ignored for color code; color-code circuit schedule and feedforward defaults
   are set internally by the public config validator.
+- A trained model is specific to its orientation. Run inference with the
+  `data.code_rotation` the model was trained with. The pre-trained
+  surface-code checkpoints were trained with `O1` (see
+  [Inference (pre-trained models)](#inference-pre-trained-models)). To use
+  another orientation, train a model for it.
 
 For a concrete picture, here are the **distance-3** layouts and the corresponding **logical operator supports** (● = in the logical, · = not in the logical).
 

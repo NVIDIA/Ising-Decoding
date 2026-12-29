@@ -42,6 +42,8 @@ workflow:
 # === Data ===
 data:
   # Surface code orientation (public naming): O1, O2, O3, O4. Ignored for color code.
+  # A model is specific to the orientation it was trained with. The published
+  # pre-trained surface-code checkpoints were trained with O1.
   code_rotation: O1
   # Optional surface-code HE acceleration flag, surfaced here for discoverability (other HE
   # knobs live in the internal defaults). Enables the 2-partition parallel
