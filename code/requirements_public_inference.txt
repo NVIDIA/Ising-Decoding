@@ -25,13 +25,17 @@ pymatching
 matplotlib
 safetensors>=0.4.0
 scipy
-ldpc
+# ldpc 3 moved the modules that beliefmatching and the decoder_ablation
+# workflow import (ldpc.bp_decoder and others). Stay on ldpc 2.
+ldpc<3
 beliefmatching
 # Required by the legacy TorchScript ONNX exporter at serialization time
 # (ONNX_WORKFLOW=1/2 cannot produce an artifact without it).
 onnx
 # Color-code support (Torch + cuStabilizer runtime).
 chromobius
+# Test suite: several test modules import pytest.
+pytest
 # Optional GPU-only prerequisites (not pip-installed here due to size and CUDA dependency):
 #   tensorrt  -- required for ONNX_WORKFLOW=2 (EXPORT_AND_USE_TRT) and ONNX_WORKFLOW=3
 #               (USE_ENGINE_ONLY). Install via: pip install tensorrt
