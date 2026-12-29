@@ -28,7 +28,7 @@ tensorboard
 torchinfo
 # decoder_ablation workflow
 scipy
-ldpc
+ldpc<3
 beliefmatching
 # ONNX quantization (INT8/FP8 via QUANT_FORMAT).
 # nvidia-modelopt[onnx] officially caps at Python <3.13 but works on 3.13 in practice.
