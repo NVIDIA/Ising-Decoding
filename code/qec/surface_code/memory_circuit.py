@@ -1034,6 +1034,8 @@ class MemoryCircuit(Circuit):
             # --- save original error rates and noise_model ---
             orig = (self.idle_error, self.sqgate_error, self.tqgate_error, self.spam_error)
             orig_noise_model = self.noise_model
+            data_basis = 'X' if self.basis.upper() == 'X' else 'Z'
+            p_fake = float(self._spam_probability('meas', data_basis))
 
             # Final round (logical measurement): noiseless EXCEPT fake data-prep SPAM injection on data qubits.
             # We temporarily clear noise_model so it doesn't inject idle/CNOT/measurement noise.
@@ -1055,7 +1057,7 @@ class MemoryCircuit(Circuit):
                 self.add_single_error(self.code.zcheck_qubits, 'X')
 
         if not state_prep:
-            if logical_measurement and orig_noise_model is not None:
+            if logical_measurement:
                 # Inject ONLY a "fake data-measurement SPAM" error on data qubits.
                 #
                 # Why measurement rates? In this circuit, the *actual* final data-qubit measurement is
@@ -1066,8 +1068,6 @@ class MemoryCircuit(Circuit):
                 # Basis-labeled semantics:
                 # - X-basis data measurement failure -> apply Z with prob p_meas_X
                 # - Z-basis data measurement failure -> apply X with prob p_meas_Z
-                data_basis = 'X' if self.basis.upper() == 'X' else 'Z'
-                p_fake = float(orig_noise_model.spam_probability('meas', data_basis))
                 self.circuit += self._flip_error(self.code.data_qubits, data_basis, p_fake)
             else:
                 if self.noise_model is not None:

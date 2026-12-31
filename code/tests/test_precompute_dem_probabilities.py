@@ -375,6 +375,9 @@ class TestSamplerMatchesStimSyndromeDensities(unittest.TestCase):
             self._make_noise_model(p_idle_cnot_X=0.002, p_idle_cnot_Y=0.002, p_idle_cnot_Z=0.002)
         )
 
+    def test_scalar_noise_matches_stim(self):
+        self._assert_densities_match(None)
+
     def test_measurement_only_matches_stim(self):
         self._assert_densities_match(self._make_noise_model(p_meas_X=0.004, p_meas_Z=0.004))
 

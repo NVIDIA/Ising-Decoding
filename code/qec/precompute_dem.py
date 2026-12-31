@@ -627,7 +627,6 @@ def build_single_p_marginal(
         is_ancilla_prep = is_prep and is_meas_qubit
         is_ancilla_meas = is_meas and is_meas_qubit
         is_data_prep = is_prep and is_data
-        is_data_meas = (tt == int(t_total) - 1) and is_data and ((r, q) in prep_basis_map)
         # In the explicit noise model, every non-final stabilizer round has a
         # data-idle SPAM window after the ancilla measurement/reset step.  Do
         # not gate this location on prep_basis_map: data qubits are prepared
@@ -694,7 +693,7 @@ def build_single_p_marginal(
                 p_non_final = 0.0
             elif is_ancilla_meas:
                 p_non_final = float(combined_meas_error)
-            elif is_data_prep or is_data_meas:
+            elif is_data_prep:
                 p_non_final = float(spam_error)
             else:
                 p_non_final = float(p_scalar)

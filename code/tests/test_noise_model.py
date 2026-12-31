@@ -441,6 +441,22 @@ class TestNoiseModel(unittest.TestCase):
                 f"got: {meas_error_lines[0]}"
             )
 
+    def test_scalar_noise_has_one_data_readout_error(self):
+        for basis, error in (("X", "Z_ERROR"), ("Z", "X_ERROR")):
+            with self.subTest(basis=basis):
+                circ = MemoryCircuit(
+                    distance=3,
+                    idle_error=0.003,
+                    sqgate_error=0.003,
+                    tqgate_error=0.003,
+                    spam_error=0.002,
+                    n_rounds=3,
+                    basis=basis,
+                )
+                final_round = circ.circuit.split("}")[1]
+                self.assertEqual(final_round.count("_ERROR("), 1)
+                self.assertIn(f"{error}(0.0020000000) 0 1 2 3 4 5 6 7 8 ", final_round)
+
 
 class TestNoiseModelSpamProbability(unittest.TestCase):
     """NoiseModel.spam_probability maps (operation, basis) to the basis-labeled key."""
