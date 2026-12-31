@@ -103,35 +103,6 @@ from qec.surface_code.stim_sample_io import (
 )
 from qec.noise_model import NoiseModel
 
-# Default 25-parameter noise model matching config_public.yaml at p=0.003
-DEFAULT_NOISE_PARAMS = {
-    "p_prep_X": 0.002,
-    "p_prep_Z": 0.002,
-    "p_meas_X": 0.002,
-    "p_meas_Z": 0.002,
-    "p_idle_cnot_X": 0.001,
-    "p_idle_cnot_Y": 0.001,
-    "p_idle_cnot_Z": 0.001,
-    "p_idle_spam_X": 0.001996,
-    "p_idle_spam_Y": 0.001996,
-    "p_idle_spam_Z": 0.001996,
-    "p_cnot_IX": 0.0002,
-    "p_cnot_IY": 0.0002,
-    "p_cnot_IZ": 0.0002,
-    "p_cnot_XI": 0.0002,
-    "p_cnot_XX": 0.0002,
-    "p_cnot_XY": 0.0002,
-    "p_cnot_XZ": 0.0002,
-    "p_cnot_YI": 0.0002,
-    "p_cnot_YX": 0.0002,
-    "p_cnot_YY": 0.0002,
-    "p_cnot_YZ": 0.0002,
-    "p_cnot_ZI": 0.0002,
-    "p_cnot_ZX": 0.0002,
-    "p_cnot_ZY": 0.0002,
-    "p_cnot_ZZ": 0.0002,
-}
-
 # ---------------------------------------------------------------------------
 # Binary I/O helpers
 # ---------------------------------------------------------------------------
@@ -410,7 +381,9 @@ if __name__ == "__main__":
     if args.output_dir is None:
         args.output_dir = f"test_data/d{args.distance}_T{args.n_rounds}_{args.basis}"
 
-    noise_params = None if args.simple_noise else DEFAULT_NOISE_PARAMS
+    noise_params = None
+    if not args.simple_noise:
+        noise_params = NoiseModel.from_single_p(args.p_error).to_config_dict()
 
     if args.basis == "both" and not args.no_cudaq_artifacts:
         raise ValueError(

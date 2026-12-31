@@ -16,6 +16,7 @@
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -770,6 +771,29 @@ class TestStimSampleFileContract(unittest.TestCase):
                 else:
                     self.assertTrue(torch.all(x_syn == 0))
                     self.assertTrue(torch.all(train_x[:, 2] == 0))
+
+
+class TestGenerateTestDataCli(unittest.TestCase):
+
+    def test_p_error_sets_the_noise_model(self):
+        script = _repo_code / "export" / "generate_test_data.py"
+        for args, p in (([], 0.003), (["--p-error", "0.001"], 0.001)):
+            with self.subTest(p=p), tempfile.TemporaryDirectory() as tmp:
+                subprocess.run(
+                    [
+                        sys.executable,
+                        str(script), "--distance", "3", "--n-rounds", "3", "--num-samples", "10",
+                        "--stim-artifacts", "--no-cudaq-artifacts", "--output-dir", tmp, *args
+                    ],
+                    check=True,
+                    capture_output=True,
+                )
+                metadata = read_metadata_json(Path(tmp) / "metadata_X.json")
+                self.assertEqual(metadata["p_error"], p)
+                self.assertEqual(
+                    metadata["noise_model_params"],
+                    NoiseModel.from_single_p(p).canonical_parameters()
+                )
 
 
 def _base_cfg(num_samples: int, p_error: float = 0.003, meas_basis_test: str = "both"):
